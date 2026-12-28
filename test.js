@@ -1,0 +1,10 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const forecast=require('./forecast');
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6);
+test('sem juros',()=>near(forecast(100,50,12,0,0).at(-1).balance,700));
+test('taxa anual efetiva',()=>near(forecast(1000,0,12,12,0).at(-1).balance,1120));
+test('poder de compra',()=>near(forecast(1000,0,24,8,8).at(-1).real,1000));
+test('aporte no fim do mês',()=>near(forecast(0,100,1,10,5)[1].balance,100));
+test('taxa negativa',()=>near(forecast(1000,0,12,-10,0)[12].interest,-100));
+test('validação',()=>{for(const n of [0,1.5,601,NaN]) assert.throws(()=>forecast(0,10,n,10,3),RangeError)});
